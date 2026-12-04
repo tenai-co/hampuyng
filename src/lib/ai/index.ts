@@ -9,6 +9,7 @@ import { buildCitationContext, extractCitedDocIds, findUncitedSentences } from '
 import { DocumentIndex } from '../search'
 import type { Settings, StoredDocument } from '../types'
 import { AnthropicProvider } from './anthropic'
+import { DEFAULT_GEMINI_MODEL, GeminiProvider } from './gemini'
 import { LocalProvider } from './local'
 import { mockExtractEvaluationItems, mockGenerateSection, mockRunPrompt, type RawEvalItem } from './mock'
 import { buildEvidencePrompt, GUARDRAIL, type Provider } from './provider'
@@ -19,6 +20,8 @@ function getProvider(settings: Settings): Provider | null {
   switch (settings.aiMode) {
     case 'anthropic':
       return new AnthropicProvider(settings.anthropicModel, settings.anthropicApiKey)
+    case 'gemini':
+      return new GeminiProvider(settings.geminiModel || DEFAULT_GEMINI_MODEL, settings.geminiApiKey ?? '')
     case 'local':
       return new LocalProvider(settings.localModel, settings.localBaseUrl)
     default:

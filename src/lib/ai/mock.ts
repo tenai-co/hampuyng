@@ -285,7 +285,7 @@ export function mockGenerateSection(
     text: body.join('\n'),
     note:
       `데모 모드: 자료 창고 문서 ${docs.length}건의 내용만으로 구성했습니다. ` +
-      `문장 다듬기와 논리 전개는 Claude API 또는 로컬 AI 모드에서 수행됩니다.`,
+      `문장 다듬기와 논리 전개는 Claude·Gemini API 또는 로컬 AI 모드에서 수행됩니다.`,
   }
 }
 

@@ -4,6 +4,7 @@
  * 게이트①(제안서 5-1)의 3개 조건은 "아직 달성되지 않은 상태"로 시작한다.
  * 착수 전 상태를 그대로 보여주는 것이 제안서의 안전장치 설계와 일치하기 때문이다.
  */
+import { DEFAULT_GEMINI_MODEL } from '../ai/gemini'
 import type {
   Announcement,
   AuditEntry,
@@ -145,6 +146,8 @@ export function seedSettings(): Settings {
     aiMode: 'demo',
     anthropicApiKey: '',
     anthropicModel: 'claude-sonnet-5-5',
+    geminiApiKey: '',
+    geminiModel: DEFAULT_GEMINI_MODEL,
     localBaseUrl: 'http://localhost:11434/v1',
     localModel: 'gemma4',
     currentUser: '기획예산실 담당자',

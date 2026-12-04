@@ -330,11 +330,12 @@ export interface AuditEntry {
 // ─────────────────────────────────────────────────────────────
 // AI 설정 — 제안서 4-4
 // ─────────────────────────────────────────────────────────────
-export type AiMode = 'demo' | 'anthropic' | 'local'
+export type AiMode = 'demo' | 'anthropic' | 'gemini' | 'local'
 
 export const AI_MODE_LABELS: Record<AiMode, string> = {
   demo: '데모 모드 (규칙 기반 · 외부 전송 없음)',
   anthropic: 'Claude API (외부 상용 AI)',
+  gemini: 'Gemini API (외부 상용 AI)',
   local: '로컬 설치형 (젬마4 등 · 내부망)',
 }
 
@@ -342,6 +343,9 @@ export interface Settings {
   aiMode: AiMode
   anthropicApiKey: string
   anthropicModel: string
+  /** 이 항목이 생기기 전에 저장된 설정에는 없다 — 읽는 쪽에서 기본값으로 채운다. */
+  geminiApiKey?: string
+  geminiModel?: string
   localBaseUrl: string
   localModel: string
   /** 현재 로그인 담당자 (인증 없이 이름만 기록 — 감사 이력용) */
