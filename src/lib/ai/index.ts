@@ -87,8 +87,8 @@ ${rawText.slice(0, 40000)}
     const total = items.reduce((s, x) => s + (x.points ?? 0), 0)
     const note =
       total === 100
-        ? `${provider.model}로 평가항목 ${items.length}개를 추출했습니다. 배점 합계 100점으로 일치합니다.`
-        : `${provider.model}로 평가항목 ${items.length}개를 추출했습니다. 배점 합계는 ${total}점입니다. 원문 배점표와 대조하십시오.`
+        ? `${res.model}로 평가항목 ${items.length}개를 추출했습니다. 배점 합계 100점으로 일치합니다.`
+        : `${res.model}로 평가항목 ${items.length}개를 추출했습니다. 배점 합계는 ${total}점입니다. 원문 배점표와 대조하십시오.`
     return { items, note }
   } catch (e) {
     const fallback = mockExtractEvaluationItems(rawText)

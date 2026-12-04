@@ -76,10 +76,19 @@ export class AnthropicProvider implements Provider {
       throw new Error('응답이 길이 상한에 걸려 중간에 잘렸습니다. 작업을 더 작게 나누어 다시 실행하십시오.')
     }
 
+    if (data.stop_reason === 'model_context_window_exceeded') {
+      throw new Error('입력과 응답을 합친 길이가 모델 한도를 넘었습니다. 공고문이나 근거 자료를 줄여 다시 실행하십시오.')
+    }
+
     const text = (data.content ?? [])
       .filter((c) => c.type === 'text')
       .map((c) => c.text ?? '')
       .join('')
+
+    // 글이 한 줄도 없는 응답(생각 과정만 온 경우 등)을 빈 초안으로 저장하지 않는다.
+    if (!text.trim()) {
+      throw new Error('Claude 응답에 본문이 없었습니다. 다시 실행하십시오.')
+    }
 
     // 거절 뒤 대체 모델이 답했으면 실제로 답한 모델 이름을 돌려준다.
     return { text, mode: this.mode, model: data.model ?? this.model }
