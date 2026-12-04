@@ -106,6 +106,24 @@ async function openBlobStore(): Promise<BlobStore | null> {
   }
 }
 
+/**
+ * Blobs 저장 키. 공개 시연 주소에서는 방문자마다 따로 저장한다 — 한 방문자가 넣은
+ * 공고문·초안이 다른 방문자에게 보이지 않게 하려는 것이다. 방문자 값은 middleware 가
+ * 쿠키에서 읽어 x-hp-visitor 머리말로 넘긴다. 요청 밖에서 불리면 'shared' 를 쓴다.
+ */
+const VISITOR_ID = /^[0-9a-f-]{36}$/
+
+async function blobKey(name: string): Promise<string> {
+  try {
+    const { headers } = await import('next/headers')
+    const id = (await headers()).get('x-hp-visitor') ?? ''
+    if (VISITOR_ID.test(id)) return `${id}/${name}`
+  } catch {
+    // 요청 범위 밖 — 아래 공용 키를 쓴다.
+  }
+  return `shared/${name}`
+}
+
 const FALLBACK_DIR = path.join(os.tmpdir(), 'hampyung-ax-data')
 
 let backend: Backend | null = null
@@ -158,6 +176,11 @@ export function isEphemeral(): boolean {
   return backend !== null && !backend.durable
 }
 
+/** 방문자별로 나눠 저장하는 공개 시연 환경인지 — 화면 안내 배너 표시에 쓴다. */
+export function isVisitorScoped(): boolean {
+  return backend !== null && backend.kind === 'blobs'
+}
+
 function filePath(dir: string, name: keyof Collections) {
   return path.join(dir, `${name}.json`)
 }
@@ -205,7 +228,7 @@ async function readRaw<K extends keyof Collections>(name: K): Promise<Collection
 
   if (be.kind === 'blobs') {
     try {
-      const stored = (await be.store.get(name, { type: 'json' })) as Collections[K] | null
+      const stored = (await be.store.get(await blobKey(name), { type: 'json' })) as Collections[K] | null
       if (stored !== null && stored !== undefined) return stored
     } catch (e) {
       // 읽기 오류일 때 시드를 덮어쓰면 쌓인 자료가 지워진다. 덮어쓰지 않고 시드만 보여 준다.
@@ -246,7 +269,7 @@ async function writeRaw<K extends keyof Collections>(name: K, value: Collections
 
   if (be.kind === 'blobs') {
     try {
-      await be.store.setJSON(name, value)
+      await be.store.setJSON(await blobKey(name), value)
     } catch (e) {
       console.error(`[hampyung-ax] '${name}' 저장 실패(Blobs).`, e)
     }

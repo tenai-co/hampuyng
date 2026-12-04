@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { MobileNav, Sidebar } from '@/components/Sidebar'
-import { isEphemeral, read } from '@/lib/db'
+import { isEphemeral, isVisitorScoped, read } from '@/lib/db'
 import './globals.css'
 
 export const metadata: Metadata = {
@@ -27,6 +27,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                   <strong>임시 저장 모드</strong> — 이 서버는 파일 저장이 불가능한 환경(서버리스 호스팅)입니다.
                   입력하신 자료·초안·검토 기록은 <strong>서버가 재시작되면 사라집니다</strong>. 기능 시연용으로만
                   사용하시고, 실제 업무에는 파일 저장이 가능한 군청 내부 서버에 설치해 사용하십시오.
+                </p>
+              </div>
+            )}
+            {/* 공개 시연 주소 — 방문자별로 따로 보관한다. 실제 문서를 넣지 않게 알린다. */}
+            {isVisitorScoped() && (
+              <div className="border-b border-warn-500/30 bg-warn-50 px-4 py-2.5 sm:px-8">
+                <p className="mx-auto max-w-6xl text-[12px] leading-relaxed text-warn-600">
+                  <strong>시연용 화면</strong> — 여기에 넣은 자료·초안은 <strong>이 브라우저에서만 보이며</strong> 다른
+                  방문자에게는 보이지 않습니다. 시연 서버에 임시로 보관되므로 대외비·개인정보가 든 실제 문서는 넣지
+                  마십시오. 실제 업무에는 군청 내부 서버에 설치해 사용합니다.
                 </p>
               </div>
             )}
