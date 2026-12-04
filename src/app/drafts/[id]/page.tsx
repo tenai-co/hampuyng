@@ -38,13 +38,15 @@ export default async function DraftDetail({ params }: { params: Promise<{ id: st
         }
         action={
           <div className="flex flex-wrap gap-2">
-            <DeleteButton
-              action={deleteDraft}
-              name="draftId"
-              value={draft.id}
-              label="초안 삭제"
-              confirmText="이 초안과 검토 기록을 삭제합니다. 되돌릴 수 없습니다. 계속할까요?"
-            />
+            {!draft.submitted && (
+              <DeleteButton
+                action={deleteDraft}
+                name="draftId"
+                value={draft.id}
+                label="초안 삭제"
+                confirmText="이 초안과 검토 기록을 삭제합니다. 되돌릴 수 없습니다. 계속할까요?"
+              />
+            )}
             {draft.announcementId && (
               <LinkButton href={`/announcements/${draft.announcementId}`} variant="ghost">
                 공고 분석 보기

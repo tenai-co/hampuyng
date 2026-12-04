@@ -40,17 +40,19 @@ export default async function AnnouncementDetail({ params }: { params: Promise<{
         }
         action={
           <div className="flex flex-wrap gap-2">
-            <DeleteButton
-              action={deleteAnnouncement}
-              name="announcementId"
-              value={a.id}
-              label="분석 기록 삭제"
-              confirmText={
-                existingDraft
-                  ? '이 공고 분석과, 이 공고로 만든 초안·검토 기록을 함께 삭제합니다. 되돌릴 수 없습니다. 계속할까요?'
-                  : '이 공고 분석 기록을 삭제합니다. 되돌릴 수 없습니다. 계속할까요?'
-              }
-            />
+            {!existingDraft?.submitted && (
+              <DeleteButton
+                action={deleteAnnouncement}
+                name="announcementId"
+                value={a.id}
+                label="분석 기록 삭제"
+                confirmText={
+                  existingDraft
+                    ? '이 공고 분석과, 이 공고로 만든 초안·검토 기록을 함께 삭제합니다. 되돌릴 수 없습니다. 계속할까요?'
+                    : '이 공고 분석 기록을 삭제합니다. 되돌릴 수 없습니다. 계속할까요?'
+                }
+              />
+            )}
             {existingDraft ? (
               <LinkButton href={`/drafts/${existingDraft.id}`}>초안 이어서 작성 →</LinkButton>
             ) : (

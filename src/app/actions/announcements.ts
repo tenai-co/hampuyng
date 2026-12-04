@@ -101,6 +101,9 @@ export async function deleteAnnouncement(form: FormData): Promise<void> {
   const [announcements, settings] = await Promise.all([read('announcements'), read('settings')])
   const target = announcements.find((a) => a.id === id)
   if (!target) redirect('/announcements')
+  // 이 공고로 만든 초안 중 제출 확정한 것이 있으면 지우지 않는다 — 감사 대응 자료가 함께 사라지기 때문이다.
+  const drafts = await read('drafts')
+  if (drafts.some((d) => d.announcementId === id && d.submitted)) redirect(`/announcements/${id}`)
 
   const removedDrafts: string[] = []
   await update('drafts', (list) =>
