@@ -3,7 +3,10 @@
 import { revalidatePath } from 'next/cache'
 import { DEFAULT_GEMINI_MODEL } from '@/lib/ai/gemini'
 import { logAudit, read, update } from '@/lib/db'
-import { AI_MODE_LABELS, type AiMode } from '@/lib/types'
+import type { AiMode } from '@/lib/types'
+
+/** 설정 화면에서 고를 수 있는 모드(SettingsForm 과 같아야 한다). Claude API 모드는 뺐다 — 저장된 Claude 키·모델은 건드리지 않는다. */
+const SELECTABLE_MODES: AiMode[] = ['demo', 'gemini', 'local']
 
 export interface SettingsResult {
   ok: boolean
@@ -12,20 +15,16 @@ export interface SettingsResult {
 
 export async function saveSettings(_prev: SettingsResult | null, form: FormData): Promise<SettingsResult> {
   const current = await read('settings')
-  const rawMode = String(form.get('aiMode') ?? 'demo')
-  // 화면에 없는 값이 들어오면 저장하지 않는다 — 저장되면 모드 이름을 그리는 화면들이 깨진다.
-  if (!(rawMode in AI_MODE_LABELS)) {
-    return { ok: false, message: `알 수 없는 AI 모드입니다: ${rawMode.slice(0, 30)}` }
+  const rawMode = form.get('aiMode')
+  // 고른 모드가 없으면(예: 화면에서 뺀 모드가 저장돼 있던 경우) 데모로 바꿔 저장하지 않고 고르게 한다.
+  if (rawMode === null) {
+    return { ok: false, message: 'AI 모드를 하나 고르십시오.' }
   }
-  const aiMode = rawMode as AiMode
-
-  // 키 입력란이 비어 있으면 기존 키를 지우지 않는다 (화면에는 마스킹만 표시하기 때문)
-  const keyInput = String(form.get('anthropicApiKey') ?? '')
-  const anthropicApiKey = keyInput === '' ? current.anthropicApiKey : keyInput.trim()
-
-  if (aiMode === 'anthropic' && !anthropicApiKey) {
-    return { ok: false, message: 'Claude API 모드를 쓰려면 API 키가 필요합니다. 키를 입력하거나 다른 모드를 선택하십시오.' }
+  // 화면에 없는 값은 저장하지 않는다. Claude API 모드는 화면에서 뺐으므로(2026-12-04) 저장도 막는다.
+  if (!SELECTABLE_MODES.includes(String(rawMode) as AiMode)) {
+    return { ok: false, message: `선택할 수 없는 AI 모드입니다: ${String(rawMode).slice(0, 30)}` }
   }
+  const aiMode = String(rawMode) as AiMode
 
   // Gemini 키도 같은 규칙 — 비워 두면 기존 키를 지키고, 화면에는 마스킹만 보인다.
   const geminiKeyInput = String(form.get('geminiApiKey') ?? '')
@@ -39,8 +38,6 @@ export async function saveSettings(_prev: SettingsResult | null, form: FormData)
   const next = {
     ...current,
     aiMode,
-    anthropicApiKey,
-    anthropicModel: String(form.get('anthropicModel') ?? current.anthropicModel).trim(),
     geminiApiKey,
     geminiModel,
     localBaseUrl: String(form.get('localBaseUrl') ?? current.localBaseUrl).trim(),
@@ -57,11 +54,9 @@ export async function saveSettings(_prev: SettingsResult | null, form: FormData)
     detail:
       aiMode === 'demo'
         ? '데모 모드 — 외부 전송 없음'
-        : aiMode === 'anthropic'
-          ? `Claude API / 모델 ${next.anthropicModel}`
-          : aiMode === 'gemini'
-            ? `Gemini API / 모델 ${next.geminiModel}`
-            : `로컬 설치형 / ${next.localBaseUrl} / 모델 ${next.localModel}`,
+        : aiMode === 'gemini'
+          ? `Gemini API / 모델 ${next.geminiModel}`
+          : `로컬 설치형 / ${next.localBaseUrl} / 모델 ${next.localModel}`,
     aiMode,
   })
 

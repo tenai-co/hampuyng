@@ -10,8 +10,11 @@ const INPUT =
   'w-full rounded border border-ink-300 px-2.5 py-1.5 text-[13px] outline-none focus:border-gov-500 focus:ring-2 focus:ring-gov-500/15'
 const LABEL = 'mb-1 block text-[11px] font-semibold text-ink-600'
 
-/** 설정 화면에서 고를 수 있는 Claude 모델(현재 세대). */
-const CURRENT_MODELS = ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5']
+/**
+ * 화면에서 고를 수 있는 모드. Claude API 모드는 화면에서 뺐다(2026-12-04, 사용 안 함).
+ * 제공자 코드(lib/ai/anthropic.ts)는 남겨 두어, 다시 쓰려면 이 목록과 저장 규칙(actions/settings.ts)만 되돌리면 된다.
+ */
+const SELECTABLE_MODES = ['demo', 'gemini', 'local'] as const
 
 /**
  * 설정 화면에서 고를 수 있는 Gemini 모델. Google 모델 목록(2026-12-04 확인) 기준이다.
@@ -24,21 +27,18 @@ const GEMINI_MODELS: { id: string; desc: string }[] = [
   { id: 'gemini-3.5-flash-lite', desc: '가장 빠름 · 저렴' },
 ]
 
-const MODE_DESC: Record<AiMode, string> = {
+const MODE_DESC: Record<(typeof SELECTABLE_MODES)[number], string> = {
   demo: '키 없이 전 기능이 동작합니다. 외부로 자료를 전송하지 않습니다.',
-  anthropic: '외부 상용 AI를 호출합니다. 자료 창고 검색 결과만 전송됩니다.',
   gemini: '외부 상용 AI(Google)를 호출합니다. 자료 창고 검색 결과만 전송됩니다.',
   local: '군청 내부 서버의 모델을 호출합니다. 자료가 내부망을 벗어나지 않습니다.',
 }
 
 export function SettingsForm({
   settings,
-  hasKey,
   hasGeminiKey,
 }: {
-  /** 키 원문은 받지 않는다(page.tsx 에서 빼고 넘긴다). */
-  settings: Omit<Settings, 'anthropicApiKey' | 'geminiApiKey'>
-  hasKey: boolean
+  /** 키 원문과 화면에서 뺀 Claude 설정은 받지 않는다(page.tsx 에서 빼고 넘긴다). */
+  settings: Omit<Settings, 'anthropicApiKey' | 'anthropicModel' | 'geminiApiKey'>
   hasGeminiKey: boolean
 }) {
   const [state, action, pending] = useActionState<SettingsResult | null, FormData>(saveSettings, null)
@@ -63,7 +63,7 @@ export function SettingsForm({
     >
       <Card title="AI 모드" desc="적용 AI는 보안 요건을 확인한 뒤 확정합니다.">
         <div className="space-y-2">
-          {(['demo', 'anthropic', 'gemini', 'local'] as const).map((m) => (
+          {SELECTABLE_MODES.map((m) => (
             <label
               key={m}
               className={`flex cursor-pointer gap-3 rounded border px-3.5 py-3 transition ${
@@ -85,35 +85,6 @@ export function SettingsForm({
             </label>
           ))}
         </div>
-
-        {mode === 'anthropic' && (
-          <div className="mt-4 space-y-2.5 rounded border border-ink-200 bg-ink-50 px-3.5 py-3">
-            <div>
-              <label className={LABEL}>
-                API 키 {hasKey && <span className="font-normal text-ok-600">— 저장된 키 있음 (비워 두면 유지)</span>}
-              </label>
-              <input
-                name="anthropicApiKey"
-                type="password"
-                autoComplete="off"
-                placeholder={hasKey ? '••••••••••••  (변경할 때만 입력)' : 'sk-ant-...'}
-                className={INPUT}
-              />
-            </div>
-            <div>
-              <label className={LABEL}>모델</label>
-              <select name="anthropicModel" defaultValue={settings.anthropicModel} className={INPUT}>
-                <option value="claude-opus-5-5">claude-opus-5-5 — 가장 높은 품질</option>
-                <option value="claude-sonnet-5-5">claude-sonnet-5-5 — 균형</option>
-                <option value="claude-haiku-5-5">claude-haiku-5-5 — 가장 빠름</option>
-                {/* 예전에 저장된 모델 이름은 목록에 없어도 그대로 보이게 한다(저장 시 바뀌지 않게). */}
-                {!CURRENT_MODELS.includes(settings.anthropicModel) && (
-                  <option value={settings.anthropicModel}>{settings.anthropicModel} — 이전 세대</option>
-                )}
-              </select>
-            </div>
-          </div>
-        )}
 
         {mode === 'gemini' && (
           <div className="mt-4 space-y-2.5 rounded border border-ink-200 bg-ink-50 px-3.5 py-3">
