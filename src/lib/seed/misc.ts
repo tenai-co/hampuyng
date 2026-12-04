@@ -13,7 +13,12 @@ import type {
   TrainingRecord,
 } from '../types'
 
-const T = '2026-08-03T00:00:00.000Z'
+/**
+ * 시드 기록 시각 — 고정 날짜 대신 시드를 만드는 순간의 시각을 쓴다.
+ * 고정 날짜(예전 2026-08-03)를 쓰면 대시보드 "최근 활동"이 몇 달 전 날짜로 보여
+ * 방치된 시스템처럼 보였다. 시드가 실제로 적재된 때가 곧 '시스템 초기화' 시각이다.
+ */
+const now = () => new Date().toISOString()
 
 /** 제안서 3-1 — 공개 자료 기준 사전진단. 착수 시 현장 검증으로 확정한다. */
 export function seedDiagnosis(): DiagnosisAxis[] {
@@ -78,7 +83,7 @@ export function seedMetrics(): MetricRecord[] {
       staff: '기준값',
       measurement: 'manual',
       note: '제안서 2-2 기재 예시값(1일). 1단계 현황 파악에서 실측 확정 필요.',
-      recordedAt: T,
+      recordedAt: now(),
     },
     {
       id: 'M-BASE-2',
@@ -88,7 +93,7 @@ export function seedMetrics(): MetricRecord[] {
       staff: '기준값',
       measurement: 'manual',
       note: '제안서 2-2 기재 예시값(1.5일). 1단계 현황 파악에서 실측 확정 필요.',
-      recordedAt: T,
+      recordedAt: now(),
     },
     {
       id: 'M-BASE-3',
@@ -98,7 +103,7 @@ export function seedMetrics(): MetricRecord[] {
       staff: '기준값',
       measurement: 'manual',
       note: '제안서 2-2 기재 예시값(2일, 담당자 직접 작성 기준). 실측 확정 필요.',
-      recordedAt: T,
+      recordedAt: now(),
     },
     {
       id: 'M-BASE-4',
@@ -108,7 +113,7 @@ export function seedMetrics(): MetricRecord[] {
       staff: '기준값',
       measurement: 'manual',
       note: '제안서 2-2 기재 예시값(0.5일). 실측 확정 필요.',
-      recordedAt: T,
+      recordedAt: now(),
     },
   ]
 }
@@ -126,7 +131,7 @@ export function seedAudit(): AuditEntry[] {
   return [
     {
       id: 'AU-SEED',
-      at: T,
+      at: now(),
       actor: '시스템',
       action: '시스템 초기화',
       target: '자료 창고',
@@ -152,6 +157,6 @@ export function seedSettings(): Settings {
       outsourcingCostPerCall: 40000000,
       projectCost: 20000000,
     },
-    updatedAt: T,
+    updatedAt: now(),
   }
 }

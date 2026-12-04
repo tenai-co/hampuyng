@@ -91,8 +91,42 @@ export async function analyzeAnnouncement(form: FormData): Promise<void> {
   redirect(`/announcements/${announcement.id}`)
 }
 
-export async function deleteAnnouncement(id: string): Promise<void> {
+/**
+ * 공고 분석 기록을 지운다. 이 공고로 만든 초안과 그 검토 기록도 함께 지운다 —
+ * 남겨 두면 초안 화면의 "공고 분석 보기" 링크가 404 로 끊긴다.
+ * 감사 이력과 성과 측정 기록은 지우지 않는다(지운 사실 자체를 이력에 남긴다).
+ */
+export async function deleteAnnouncement(form: FormData): Promise<void> {
+  const id = String(form.get('announcementId') ?? '')
+  const [announcements, settings] = await Promise.all([read('announcements'), read('settings')])
+  const target = announcements.find((a) => a.id === id)
+  if (!target) redirect('/announcements')
+  // 이 공고로 만든 초안 중 제출 확정한 것이 있으면 지우지 않는다 — 감사 대응 자료가 함께 사라지기 때문이다.
+  const drafts = await read('drafts')
+  if (drafts.some((d) => d.announcementId === id && d.submitted)) redirect(`/announcements/${id}`)
+
+  const removedDrafts: string[] = []
+  await update('drafts', (list) =>
+    list.filter((d) => {
+      if (d.announcementId !== id) return true
+      removedDrafts.push(d.id)
+      return false
+    }),
+  )
+  if (removedDrafts.length) {
+    await update('reviews', (list) => list.filter((r) => !removedDrafts.includes(r.draftId)))
+  }
   await update('announcements', (list) => list.filter((a) => a.id !== id))
+
+  await logAudit({
+    actor: settings.currentUser,
+    action: '공고 분석 삭제',
+    target: target.title,
+    detail: removedDrafts.length ? `연결된 초안 ${removedDrafts.length}건과 검토 기록도 삭제` : '연결된 초안 없음',
+  })
+
   revalidatePath('/announcements')
+  revalidatePath('/drafts')
+  revalidatePath('/')
   redirect('/announcements')
 }
