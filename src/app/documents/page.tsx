@@ -33,7 +33,7 @@ export default async function DocumentsPage({
         help="documents"
         desc={
           <>
-            AI는 <strong className="text-ink-700">이 창고 안에서만</strong> 근거를 찾습니다 (제안서 5-2 ㉮). 창고에 없는
+            AI는 <strong className="text-ink-700">이 창고 안에서만</strong> 근거를 찾습니다. 창고에 없는
             자료는 어떤 경로로도 초안에 인용되지 않으며, 등재된 모든 문서에는 원출처가 기록됩니다. 데이터 3등급(대외비)·
             4등급(개인정보)은 등재 자체가 차단됩니다.
           </>

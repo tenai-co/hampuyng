@@ -106,7 +106,7 @@ export function DocumentForm() {
             <Notice tone="bad">
               <strong>{DATA_GRADES[Number(grade) as 3 | 4].label}는 본 사업에서 다루지 않습니다.</strong>
               <br />
-              {DATA_GRADES[Number(grade) as 3 | 4].desc} — 제안서 5-2 데이터 등급 규칙에 따라 등재가 차단됩니다.
+              {DATA_GRADES[Number(grade) as 3 | 4].desc} — 데이터 등급 규칙에 따라 등재가 차단됩니다.
             </Notice>
           )}
 

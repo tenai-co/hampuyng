@@ -10,7 +10,7 @@ export function TrainingForm() {
   return (
     <Card
       title="교육 이수 기록"
-      desc="제안서 4-2 4단계 — 담당자 교육 2회(기본 3시간·심화 3시간) 이수 결과를 기록합니다."
+      desc="담당자 교육(기본 3시간·심화 3시간) 이수 결과를 기록합니다."
     >
       <form action={recordTraining} className="space-y-2.5">
         <div className="grid grid-cols-2 gap-2.5">

@@ -45,7 +45,7 @@ export default function ManualPage() {
           </ul>
           <div className="mt-4 rounded border border-ink-200 bg-white px-3 py-2.5">
             <p className="text-[10.5px] leading-relaxed text-ink-500">
-              이 매뉴얼은 제안서 4-1의 검수 대상 결과물 ①에 해당합니다. 화면 동작이 바뀌면 이 문서도 함께
+              이 매뉴얼은 군에 남는 결과물 중 하나인 「제안서 작성 표준 업무 매뉴얼」입니다. 화면 동작이 바뀌면 이 문서도 함께
               갱신하십시오.
             </p>
           </div>
@@ -143,11 +143,6 @@ export default function ManualPage() {
                 </div>
               )}
 
-              {s.basis && (
-                <p className="text-[11px] text-ink-400">
-                  <Badge tone="neutral">근거</Badge> <span className="ml-1">{s.basis}</span>
-                </p>
-              )}
             </section>
           ))}
 

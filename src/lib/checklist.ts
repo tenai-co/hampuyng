@@ -42,7 +42,7 @@ export function buildChecklist(draft: Draft, announcement: Announcement | undefi
     {
       id: 'uncited',
       label: '출처 없이 사실을 주장한 문장이 없는가',
-      detail: '감사에서 "이 수치 근거가 뭐죠?"에 답할 수 없는 문장은 제출할 수 없습니다 (제안서 5-2 ㉯).',
+      detail: '감사에서 "이 수치 근거가 뭐죠?"에 답할 수 없는 문장은 제출할 수 없습니다.',
       auto: true,
       checked: uncited === 0,
       autoResult: {
@@ -100,7 +100,7 @@ export function buildChecklist(draft: Draft, announcement: Announcement | undefi
     {
       id: 'privacy',
       label: '개인정보·대외비가 포함되지 않았는가',
-      detail: '본 사업은 데이터 1·2등급만 취급합니다 (제안서 5-2).',
+      detail: '이 시스템은 데이터 1·2등급만 취급합니다.',
       auto: false,
       checked: false,
     },

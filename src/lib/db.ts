@@ -126,8 +126,9 @@ const VISITOR_ID = /^[0-9a-f-]{36}$/
  * 방문자는 고치기 전 숫자를 계속 본다. 판이 바뀌면 키가 달라져 새 시드로 다시 시작한다
  * (공개 시연 주소 전용 — 로컬·내부 서버의 data/ 폴더에는 적용되지 않는다).
  * v1: 최초 / v2: 2026-12-04 인구 30,007명·재정 여건 갱신, 시드 날짜를 적재 시각으로
+ * v3: 2026-12-04 초기 제안안의 사업비·절감률 문서 5건을 [초기 제안안]·가정치로 표시
  */
-const SEED_VERSION = 'v2'
+const SEED_VERSION = 'v3'
 
 async function blobKey(name: string): Promise<string> {
   try {

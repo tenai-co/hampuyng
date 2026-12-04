@@ -82,7 +82,7 @@ export function seedMetrics(): MetricRecord[] {
       minutes: 480,
       staff: '기준값',
       measurement: 'manual',
-      note: '제안서 2-2 기재 예시값(1일). 1단계 현황 파악에서 실측 확정 필요.',
+      note: '예시값(1일). 도입 초기 현황 파악에서 실측 확정 필요.',
       recordedAt: now(),
     },
     {
@@ -92,7 +92,7 @@ export function seedMetrics(): MetricRecord[] {
       minutes: 720,
       staff: '기준값',
       measurement: 'manual',
-      note: '제안서 2-2 기재 예시값(1.5일). 1단계 현황 파악에서 실측 확정 필요.',
+      note: '예시값(1.5일). 도입 초기 현황 파악에서 실측 확정 필요.',
       recordedAt: now(),
     },
     {
@@ -102,7 +102,7 @@ export function seedMetrics(): MetricRecord[] {
       minutes: 960,
       staff: '기준값',
       measurement: 'manual',
-      note: '제안서 2-2 기재 예시값(2일, 담당자 직접 작성 기준). 실측 확정 필요.',
+      note: '예시값(2일, 담당자 직접 작성 기준). 실측 확정 필요.',
       recordedAt: now(),
     },
     {
@@ -112,7 +112,7 @@ export function seedMetrics(): MetricRecord[] {
       minutes: 240,
       staff: '기준값',
       measurement: 'manual',
-      note: '제안서 2-2 기재 예시값(0.5일). 실측 확정 필요.',
+      note: '예시값(0.5일). 실측 확정 필요.',
       recordedAt: now(),
     },
   ]
@@ -135,7 +135,7 @@ export function seedAudit(): AuditEntry[] {
       actor: '시스템',
       action: '시스템 초기화',
       target: '자료 창고',
-      detail: '제안서 기반 시드 문서 28건 적재. 데이터 등급 1~2등급만 등록됨.',
+      detail: '기본 시드 문서 28건 적재. 데이터 등급 1~2등급만 등록됨.',
     },
   ]
 }

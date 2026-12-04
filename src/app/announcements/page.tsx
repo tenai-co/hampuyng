@@ -17,8 +17,8 @@ export default async function AnnouncementsPage() {
         help="announcements"
         desc={
           <>
-            공고문을 넣으면 평가항목이 표로 정리되고, 항목마다 함평군의 대응 근거가 자료 창고에서 자동으로 붙습니다
-            (제안서 2-2). AI 처리 시간은 자동 계측되며, 담당자 실투입 시간은 별도로 실측해 입력합니다. 현재 자료
+            공고문을 넣으면 평가항목이 표로 정리되고, 항목마다 함평군의 대응 근거가 자료 창고에서 자동으로 붙습니다.
+            AI 처리 시간은 자동 계측되며, 담당자 실투입 시간은 별도로 실측해 입력합니다. 현재 자료
             창고에는 <strong className="text-ink-700">{documents.length}건</strong>의 근거가 적재되어 있습니다.
           </>
         }

@@ -15,8 +15,7 @@ export default async function SettingsPage() {
         help="settings"
         desc={
           <>
-            제안서 4-4는 적용 AI를 &ldquo;젬마4 또는 외부 상용 AI — 보안 요건 확인 후 착수 시 확정&rdquo;으로 밝혔습니다.
-            따라서 이 시스템은 특정 모델에 묶이지 않고 3가지 모드를 전환할 수 있게 만들었습니다.
+            적용할 AI는 군의 보안 요건을 확인한 뒤 정합니다(내부망 설치형 공개 모델 또는 외부 상용 AI). 그래서 이 시스템은 특정 모델에 묶이지 않고 3가지 모드를 전환할 수 있게 만들었습니다.
           </>
         }
       />
@@ -44,8 +43,8 @@ export default async function SettingsPage() {
               <li>
                 <p className="font-semibold text-ink-800">로컬 설치형</p>
                 <p className="text-ink-500">
-                  군청 내부 서버에 설치된 모델을 호출합니다. 자료가 내부망을 벗어나지 않습니다. 제안서 4-4가 젬마4를
-                  후보로 제시한 이유가 이것입니다 — 향후 대외비 자료 단계에서도 같은 방식을 유지할 수 있습니다.
+                  군청 내부 서버에 설치된 모델을 호출합니다. 자료가 내부망을 벗어나지 않습니다. 외부 전송이 어려운 업무와
+                  향후 대외비 자료 단계에서도 같은 방식을 유지할 수 있습니다.
                 </p>
               </li>
             </ul>
@@ -54,7 +53,7 @@ export default async function SettingsPage() {
           <Card title="자체 개발 모델에 관한 고지">
             <p className="text-[11.5px] leading-relaxed text-ink-600">
               텐에이아이의 한국어 특화 모델(TenOS-Ko)은 개선 중으로 본 사업에 적용하지 않습니다. 완성 시 자료 창고를 그대로
-              이식할 수 있도록 호환성만 확보합니다. (제안서 4-4)
+              이식할 수 있도록 호환성만 확보합니다.
             </p>
           </Card>
 

@@ -66,7 +66,7 @@ export default async function ReviewDetail({ params }: { params: Promise<{ id: s
             auditEntries={relatedAudit}
           />
 
-          <Card title="검토 이력" desc="결정 주체가 사람임이 기록으로 남습니다 (제안서 5-2 ㉰).">
+          <Card title="검토 이력" desc="결정 주체가 사람임이 기록으로 남습니다.">
             {history.length === 0 ? (
               <p className="text-[12px] text-ink-400">아직 검토 기록이 없습니다.</p>
             ) : (
