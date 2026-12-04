@@ -91,19 +91,26 @@ const BLOB_STORE_NAME = 'hampyung-ax'
 
 /**
  * Netlify Blobs 저장소를 연다. Netlify 밖에서는 환경 정보가 없어 예외가 나므로 null 을 돌려준다.
- * 실제로 한 번 써 보고 읽어 봐서, 되는 경우에만 쓴다.
+ * 실제로 한 번 읽어 봐서, 되는 경우에만 쓴다.
+ *
+ * 처음에는 공용 키 '.probe' 에 쓰고 되읽어 값이 같은지 봤는데, 인스턴스 둘이 동시에 뜨면
+ * 서로의 값을 덮어써 한쪽이 "다르다"로 판정하고 /tmp 로 떨어졌다(2026-12-04 운영에서 404 재발).
+ * 그래서 쓰지 않고 읽기만 한다 — 환경 정보가 없으면 읽기에서 예외가 난다. 한 번 실패하면 한 번 더 해 본다.
  */
 async function openBlobStore(): Promise<BlobStore | null> {
-  try {
-    const { getStore } = await import('@netlify/blobs')
-    const store = getStore({ name: BLOB_STORE_NAME, consistency: 'strong' }) as unknown as BlobStore
-    const stamp = Date.now()
-    await store.setJSON('.probe', { stamp })
-    const back = (await store.get('.probe', { type: 'json' })) as { stamp?: number } | null
-    return back?.stamp === stamp ? store : null
-  } catch {
-    return null
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      const { getStore } = await import('@netlify/blobs')
+      const store = getStore({ name: BLOB_STORE_NAME, consistency: 'strong' }) as unknown as BlobStore
+      await store.get('.probe', { type: 'json' })
+      return store
+    } catch (e) {
+      if (attempt === 2 && process.env.NETLIFY) {
+        console.warn('[hampyung-ax] Netlify Blobs 를 열지 못했습니다.', e)
+      }
+    }
   }
+  return null
 }
 
 /**
@@ -161,10 +168,18 @@ async function resolveBackend(): Promise<Backend> {
   return { kind: 'memory', durable: false }
 }
 
+/** 휘발성 저장으로 떨어진 뒤 다시 판정하기까지의 간격. */
+const RETRY_AFTER_MS = 10_000
+let resolvedAt = 0
+
 function getBackend(): Promise<Backend> {
-  if (!backendPromise) {
+  // 휘발성으로 떨어진 판정은 굳히지 않는다. 일시 오류로 한 번 떨어진 인스턴스가
+  // 수명 내내 /tmp 를 쓰면 다른 인스턴스와 자료가 어긋난다.
+  const stale = backend !== null && !backend.durable && Date.now() - resolvedAt > RETRY_AFTER_MS
+  if (!backendPromise || stale) {
     backendPromise = resolveBackend().then((b) => {
       backend = b
+      resolvedAt = Date.now()
       return b
     })
   }
