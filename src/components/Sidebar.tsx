@@ -34,12 +34,14 @@ const NAV = [
 const MODE_TONE: Record<AiMode, string> = {
   demo: 'bg-ink-100 text-ink-600 border-ink-300',
   anthropic: 'bg-gov-50 text-gov-700 border-gov-300',
+  gemini: 'bg-gov-50 text-gov-700 border-gov-300',
   local: 'bg-ok-50 text-ok-600 border-ok-500/30',
 }
 
 const MODE_SHORT: Record<AiMode, string> = {
   demo: '데모 모드',
   anthropic: 'Claude API',
+  gemini: 'Gemini API',
   local: '로컬 설치형',
 }
 

@@ -145,6 +145,8 @@ export function seedSettings(): Settings {
     aiMode: 'demo',
     anthropicApiKey: '',
     anthropicModel: 'claude-sonnet-5-5',
+    geminiApiKey: '',
+    geminiModel: 'gemini-3.8-flash',
     localBaseUrl: 'http://localhost:11434/v1',
     localModel: 'gemma4',
     currentUser: '기획예산실 담당자',

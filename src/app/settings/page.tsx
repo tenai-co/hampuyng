@@ -15,13 +15,17 @@ export default async function SettingsPage() {
         help="settings"
         desc={
           <>
-            적용할 AI는 군의 보안 요건을 확인한 뒤 정합니다(내부망 설치형 공개 모델 또는 외부 상용 AI). 그래서 이 시스템은 특정 모델에 묶이지 않고 3가지 모드를 전환할 수 있게 만들었습니다.
+            적용할 AI는 군의 보안 요건을 확인한 뒤 정합니다(내부망 설치형 공개 모델 또는 외부 상용 AI). 그래서 이 시스템은 특정 모델에 묶이지 않고 4가지 모드를 전환할 수 있게 만들었습니다.
           </>
         }
       />
 
       <div className="grid gap-5 lg:grid-cols-[1.3fr_1fr]">
-        <SettingsForm settings={settings} hasKey={Boolean(settings.anthropicApiKey)} />
+        <SettingsForm
+          settings={settings}
+          hasKey={Boolean(settings.anthropicApiKey)}
+          hasGeminiKey={Boolean(settings.geminiApiKey)}
+        />
 
         <div className="space-y-4">
           <Card title="모드별 자료 전송 범위">
@@ -34,7 +38,7 @@ export default async function SettingsPage() {
                 </p>
               </li>
               <li>
-                <p className="font-semibold text-ink-800">Claude API</p>
+                <p className="font-semibold text-ink-800">Claude API · Gemini API</p>
                 <p className="text-ink-500">
                   자료 창고 검색 결과와 지시문만 외부로 전송됩니다. 창고 밖 자료, 등재되지 않은 파일은 전송되지 않습니다.
                   데이터 3·4등급은 애초에 등재가 차단되므로 전송 대상에 존재하지 않습니다.

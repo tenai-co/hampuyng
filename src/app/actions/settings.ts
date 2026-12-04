@@ -1,6 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { DEFAULT_GEMINI_MODEL } from '@/lib/ai/gemini'
 import { logAudit, read, update } from '@/lib/db'
 import type { AiMode } from '@/lib/types'
 
@@ -21,11 +22,22 @@ export async function saveSettings(_prev: SettingsResult | null, form: FormData)
     return { ok: false, message: 'Claude API 모드를 쓰려면 API 키가 필요합니다. 키를 입력하거나 다른 모드를 선택하십시오.' }
   }
 
+  // Gemini 키도 같은 규칙 — 비워 두면 기존 키를 지키고, 화면에는 마스킹만 보인다.
+  const geminiKeyInput = String(form.get('geminiApiKey') ?? '')
+  const geminiApiKey = geminiKeyInput === '' ? (current.geminiApiKey ?? '') : geminiKeyInput.trim()
+  const geminiModel = String(form.get('geminiModel') ?? current.geminiModel ?? DEFAULT_GEMINI_MODEL).trim() || DEFAULT_GEMINI_MODEL
+
+  if (aiMode === 'gemini' && !geminiApiKey) {
+    return { ok: false, message: 'Gemini API 모드를 쓰려면 API 키가 필요합니다. 키를 입력하거나 다른 모드를 선택하십시오.' }
+  }
+
   const next = {
     ...current,
     aiMode,
     anthropicApiKey,
     anthropicModel: String(form.get('anthropicModel') ?? current.anthropicModel).trim(),
+    geminiApiKey,
+    geminiModel,
     localBaseUrl: String(form.get('localBaseUrl') ?? current.localBaseUrl).trim(),
     localModel: String(form.get('localModel') ?? current.localModel).trim(),
     currentUser: String(form.get('currentUser') ?? current.currentUser).trim() || current.currentUser,
@@ -42,7 +54,9 @@ export async function saveSettings(_prev: SettingsResult | null, form: FormData)
         ? '데모 모드 — 외부 전송 없음'
         : aiMode === 'anthropic'
           ? `Claude API / 모델 ${next.anthropicModel}`
-          : `로컬 설치형 / ${next.localBaseUrl} / 모델 ${next.localModel}`,
+          : aiMode === 'gemini'
+            ? `Gemini API / 모델 ${next.geminiModel}`
+            : `로컬 설치형 / ${next.localBaseUrl} / 모델 ${next.localModel}`,
     aiMode,
   })
 

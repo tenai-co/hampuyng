@@ -495,7 +495,7 @@ export const MANUAL: ManualSection[] = [
     route: '/settings',
     summary:
       '어떤 AI를 쓸지, 자료가 어디까지 나가는지 정하는 화면입니다. ' +
-      '보안 요건에 따라 세 가지 중 하나를 선택합니다.',
+      '보안 요건에 따라 네 가지 중 하나를 선택합니다.',
     when: ['처음 설치했을 때', '보안 검토 결과가 나왔을 때', '담당자가 바뀌었을 때'],
     screen: [
       {
@@ -507,6 +507,12 @@ export const MANUAL: ManualSection[] = [
       {
         name: 'Claude API',
         desc: '외부 상용 AI를 호출합니다. 자료 창고 검색 결과와 지시문만 전송되며, 창고 밖 자료는 나가지 않습니다.',
+      },
+      {
+        name: 'Gemini API',
+        desc:
+          'Google의 외부 상용 AI를 호출합니다. 전송 범위는 Claude API와 같습니다(자료 창고 검색 결과와 지시문만). ' +
+          'Google AI Studio에서 발급한 API 키와 모델을 고르고 저장합니다.',
       },
       {
         name: '로컬 설치형',
