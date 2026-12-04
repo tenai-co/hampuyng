@@ -2,6 +2,7 @@
 
 import { startTransition, useActionState, useState } from 'react'
 import { saveSettings, type SettingsResult } from '@/app/actions/settings'
+import { DEFAULT_GEMINI_MODEL } from '@/lib/ai/gemini'
 import { Card, Notice } from '@/components/ui'
 import { AI_MODE_LABELS, type AiMode, type Settings } from '@/lib/types'
 
@@ -22,7 +23,6 @@ const GEMINI_MODELS: { id: string; desc: string }[] = [
   { id: 'gemini-3.8-flash', desc: '정식 출시판 · 기본' },
   { id: 'gemini-3.5-flash-lite', desc: '가장 빠름 · 저렴' },
 ]
-const DEFAULT_GEMINI = 'gemini-3.8-flash'
 
 const MODE_DESC: Record<AiMode, string> = {
   demo: '키 없이 전 기능이 동작합니다. 외부로 자료를 전송하지 않습니다.',
@@ -36,22 +36,28 @@ export function SettingsForm({
   hasKey,
   hasGeminiKey,
 }: {
-  settings: Settings
+  /** 키 원문은 받지 않는다(page.tsx 에서 빼고 넘긴다). */
+  settings: Omit<Settings, 'anthropicApiKey' | 'geminiApiKey'>
   hasKey: boolean
   hasGeminiKey: boolean
 }) {
   const [state, action, pending] = useActionState<SettingsResult | null, FormData>(saveSettings, null)
   const [mode, setMode] = useState<AiMode>(settings.aiMode)
-  const geminiModel = settings.geminiModel || DEFAULT_GEMINI
+  const geminiModel = settings.geminiModel || DEFAULT_GEMINI_MODEL
 
   return (
     // <form action={…}> 로 넘기면 React 19가 저장 뒤 폼을 처음 상태로 되돌린다. 그러면 화면에는 고른 모드의
     // 칸이 그대로 보이는데 라디오 단추만 처음 값(예: 데모)으로 돌아가, 다음 저장 때 엉뚱한 모드가 저장된다.
     // 그래서 제출을 직접 받아 액션을 부른다(폼을 되돌리지 않는다).
+    // method="post": 자바스크립트가 붙기 전에 눌려도 키가 주소창(GET 질의)으로 나가지 않게 한다.
     <form
+      method="post"
       onSubmit={(e) => {
         e.preventDefault()
-        const data = new FormData(e.currentTarget)
+        const formEl = e.currentTarget
+        const data = new FormData(formEl)
+        // 보낸 뒤 키 칸은 비운다 — "저장된 키 있음" 안내와 채워진 칸이 함께 보이지 않게.
+        formEl.querySelectorAll<HTMLInputElement>('input[type=password]').forEach((el) => (el.value = ''))
         startTransition(() => action(data))
       }}
     >

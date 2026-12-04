@@ -6,6 +6,9 @@ export const dynamic = 'force-dynamic'
 
 export default async function SettingsPage() {
   const settings = await read('settings')
+  // 키 원문은 브라우저로 보내지 않는다. 클라이언트 컴포넌트에 넘긴 값은 페이지 데이터에 그대로 실리기 때문이다.
+  // 화면에는 "저장된 키 있음" 여부만 넘긴다.
+  const { anthropicApiKey, geminiApiKey, ...publicSettings } = settings
 
   return (
     <>
@@ -22,9 +25,9 @@ export default async function SettingsPage() {
 
       <div className="grid gap-5 lg:grid-cols-[1.3fr_1fr]">
         <SettingsForm
-          settings={settings}
-          hasKey={Boolean(settings.anthropicApiKey)}
-          hasGeminiKey={Boolean(settings.geminiApiKey)}
+          settings={publicSettings}
+          hasKey={Boolean(anthropicApiKey)}
+          hasGeminiKey={Boolean(geminiApiKey)}
         />
 
         <div className="space-y-4">
@@ -62,8 +65,9 @@ export default async function SettingsPage() {
           </Card>
 
           <Notice tone="warn">
-            API 키는 이 서버의 <code className="font-mono">data/settings.json</code>에만 저장되며 화면에는 마스킹되어
-            표시됩니다. 해당 파일은 형상관리에서 제외되어 있습니다.
+            API 키는 서버 저장소에만 보관되고 브라우저로는 내려보내지 않습니다(화면에는 저장 여부만 표시). 군청 내부
+            서버에서는 <code className="font-mono">data/settings.json</code>(형상관리 제외)에, 공개 시연 주소에서는 호스팅
+            저장소에 방문자별로 보관됩니다. 시연 주소에는 시연용 키만 넣으십시오.
           </Notice>
         </div>
       </div>

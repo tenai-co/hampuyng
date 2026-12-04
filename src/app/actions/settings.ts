@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { DEFAULT_GEMINI_MODEL } from '@/lib/ai/gemini'
 import { logAudit, read, update } from '@/lib/db'
-import type { AiMode } from '@/lib/types'
+import { AI_MODE_LABELS, type AiMode } from '@/lib/types'
 
 export interface SettingsResult {
   ok: boolean
@@ -12,7 +12,12 @@ export interface SettingsResult {
 
 export async function saveSettings(_prev: SettingsResult | null, form: FormData): Promise<SettingsResult> {
   const current = await read('settings')
-  const aiMode = String(form.get('aiMode') ?? 'demo') as AiMode
+  const rawMode = String(form.get('aiMode') ?? 'demo')
+  // 화면에 없는 값이 들어오면 저장하지 않는다 — 저장되면 모드 이름을 그리는 화면들이 깨진다.
+  if (!(rawMode in AI_MODE_LABELS)) {
+    return { ok: false, message: `알 수 없는 AI 모드입니다: ${rawMode.slice(0, 30)}` }
+  }
+  const aiMode = rawMode as AiMode
 
   // 키 입력란이 비어 있으면 기존 키를 지우지 않는다 (화면에는 마스킹만 표시하기 때문)
   const keyInput = String(form.get('anthropicApiKey') ?? '')
