@@ -9,6 +9,9 @@ const INPUT =
   'w-full rounded border border-ink-300 px-2.5 py-1.5 text-[13px] outline-none focus:border-gov-500 focus:ring-2 focus:ring-gov-500/15'
 const LABEL = 'mb-1 block text-[11px] font-semibold text-ink-600'
 
+/** 설정 화면에서 고를 수 있는 Claude 모델(현재 세대). */
+const CURRENT_MODELS = ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5']
+
 const MODE_DESC: Record<AiMode, string> = {
   demo: '키 없이 전 기능이 동작합니다. 외부로 자료를 전송하지 않습니다.',
   anthropic: '외부 상용 AI를 호출합니다. 자료 창고 검색 결과만 전송됩니다.',
@@ -63,9 +66,13 @@ export function SettingsForm({ settings, hasKey }: { settings: Settings; hasKey:
             <div>
               <label className={LABEL}>모델</label>
               <select name="anthropicModel" defaultValue={settings.anthropicModel} className={INPUT}>
-                <option value="claude-opus-5">claude-opus-5 — 가장 높은 품질</option>
-                <option value="claude-sonnet-5">claude-sonnet-5 — 균형</option>
-                <option value="claude-haiku-4-5-20251001">claude-haiku-4-5 — 가장 빠름</option>
+                <option value="claude-opus-5-5">claude-opus-5-5 — 가장 높은 품질</option>
+                <option value="claude-sonnet-5-5">claude-sonnet-5-5 — 균형</option>
+                <option value="claude-haiku-5-5">claude-haiku-5-5 — 가장 빠름</option>
+                {/* 예전에 저장된 모델 이름은 목록에 없어도 그대로 보이게 한다(저장 시 바뀌지 않게). */}
+                {!CURRENT_MODELS.includes(settings.anthropicModel) && (
+                  <option value={settings.anthropicModel}>{settings.anthropicModel} — 이전 세대</option>
+                )}
               </select>
             </div>
           </div>

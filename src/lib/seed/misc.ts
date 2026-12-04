@@ -139,7 +139,7 @@ export function seedSettings(): Settings {
   return {
     aiMode: 'demo',
     anthropicApiKey: '',
-    anthropicModel: 'claude-sonnet-5',
+    anthropicModel: 'claude-sonnet-5-5',
     localBaseUrl: 'http://localhost:11434/v1',
     localModel: 'gemma4',
     currentUser: '기획예산실 담당자',
