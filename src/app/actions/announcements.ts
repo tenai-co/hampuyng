@@ -14,6 +14,11 @@ import type { Announcement, EvaluationItem, MetricRecord } from '@/lib/types'
  *
  * 소요 시간을 실측하여 metrics에 기록한다. 게이트①의 절감률 근거가 된다.
  */
+function firstLine(text: string): string {
+  const line = text.split(/\r?\n/).map((l) => l.trim()).find((l) => l.length > 0) ?? ''
+  return line.length > 80 ? `${line.slice(0, 80)}…` : line
+}
+
 export async function analyzeAnnouncement(form: FormData): Promise<void> {
   const started = Date.now()
 
@@ -42,7 +47,8 @@ export async function analyzeAnnouncement(form: FormData): Promise<void> {
 
   const announcement: Announcement = {
     id: newId('AN'),
-    title: String(form.get('title') ?? '').trim() || '제목 미기재 공고',
+    // 공고명을 비워 두면 본문 첫 줄을 제목으로 쓴다(예시 공고문을 불러온 경우 등).
+    title: String(form.get('title') ?? '').trim() || firstLine(rawText) || '제목 미기재 공고',
     ministry: String(form.get('ministry') ?? '').trim() || '[확인 필요]',
     program: String(form.get('program') ?? '').trim() || '[확인 필요]',
     deadline: String(form.get('deadline') ?? '').trim() || '[확인 필요]',

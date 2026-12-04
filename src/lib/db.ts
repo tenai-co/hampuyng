@@ -67,12 +67,62 @@ const SEEDS: { [K in keyof Collections]: () => Collections[K] } = {
  * 그래서 오류 코드를 추측하지 않고, 시작할 때 실제로 파일을 써 보고 결정한다.
  *
  *   1) <프로젝트>/data      — 로컬·내부망 단독 서버. 영구 저장
- *   2) <임시디렉터리>/…      — 서버리스(Lambda의 /tmp 등). 인스턴스가 사는 동안만 유지
- *   3) 메모리                — 위 둘 다 불가능한 경우
+ *   2) Netlify Blobs         — Netlify 배포. 모든 인스턴스가 같은 저장소를 본다
+ *   3) <임시디렉터리>/…      — 그 밖의 서버리스(Lambda의 /tmp 등). 인스턴스가 사는 동안만 유지
+ *   4) 메모리                — 위가 모두 불가능한 경우
  *
- * 2·3번은 영구 저장이 아니므로 isEphemeral()이 true가 되고 화면에 경고 배너가 뜬다.
+ * 2번이 필요한 이유: 서버리스는 요청마다 다른 인스턴스가 받을 수 있다. /tmp 는 인스턴스마다
+ * 따로라서, 분석을 저장한 인스턴스와 결과 화면을 그리는 인스턴스가 다르면 방금 만든
+ * 공고를 찾지 못해 404 가 났다(2026-12-04 확인).
+ *
+ * 3·4번은 영구 저장이 아니므로 isEphemeral()이 true가 되고 화면에 경고 배너가 뜬다.
  */
-type Backend = { kind: 'fs'; dir: string; durable: boolean } | { kind: 'memory'; durable: false }
+type BlobStore = {
+  get(key: string, opts: { type: 'json' }): Promise<unknown>
+  setJSON(key: string, value: unknown): Promise<unknown>
+}
+
+type Backend =
+  | { kind: 'fs'; dir: string; durable: boolean }
+  | { kind: 'blobs'; store: BlobStore; durable: true }
+  | { kind: 'memory'; durable: false }
+
+const BLOB_STORE_NAME = 'hampyung-ax'
+
+/**
+ * Netlify Blobs 저장소를 연다. Netlify 밖에서는 환경 정보가 없어 예외가 나므로 null 을 돌려준다.
+ * 실제로 한 번 써 보고 읽어 봐서, 되는 경우에만 쓴다.
+ */
+async function openBlobStore(): Promise<BlobStore | null> {
+  try {
+    const { getStore } = await import('@netlify/blobs')
+    const store = getStore({ name: BLOB_STORE_NAME, consistency: 'strong' }) as unknown as BlobStore
+    const stamp = Date.now()
+    await store.setJSON('.probe', { stamp })
+    const back = (await store.get('.probe', { type: 'json' })) as { stamp?: number } | null
+    return back?.stamp === stamp ? store : null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Blobs 저장 키. 공개 시연 주소에서는 방문자마다 따로 저장한다 — 한 방문자가 넣은
+ * 공고문·초안이 다른 방문자에게 보이지 않게 하려는 것이다. 방문자 값은 middleware 가
+ * 쿠키에서 읽어 x-hp-visitor 머리말로 넘긴다. 요청 밖에서 불리면 'shared' 를 쓴다.
+ */
+const VISITOR_ID = /^[0-9a-f-]{36}$/
+
+async function blobKey(name: string): Promise<string> {
+  try {
+    const { headers } = await import('next/headers')
+    const id = (await headers()).get('x-hp-visitor') ?? ''
+    if (VISITOR_ID.test(id)) return `${id}/${name}`
+  } catch {
+    // 요청 범위 밖 — 아래 공용 키를 쓴다.
+  }
+  return `shared/${name}`
+}
 
 const FALLBACK_DIR = path.join(os.tmpdir(), 'hampyung-ax-data')
 
@@ -95,6 +145,9 @@ async function resolveBackend(): Promise<Backend> {
   if (process.env.HAMPYUNG_EPHEMERAL === '1') return { kind: 'memory', durable: false }
 
   if (await canWrite(PRIMARY_DIR)) return { kind: 'fs', dir: PRIMARY_DIR, durable: true }
+
+  const blobs = await openBlobStore()
+  if (blobs) return { kind: 'blobs', store: blobs, durable: true }
 
   if (await canWrite(FALLBACK_DIR)) {
     console.warn(
@@ -121,6 +174,11 @@ function getBackend(): Promise<Backend> {
 /** 저장이 휘발성인지 — 화면 경고 배너 표시에 쓴다. read() 이후에 호출해야 정확하다. */
 export function isEphemeral(): boolean {
   return backend !== null && !backend.durable
+}
+
+/** 방문자별로 나눠 저장하는 공개 시연 환경인지 — 화면 안내 배너 표시에 쓴다. */
+export function isVisitorScoped(): boolean {
+  return backend !== null && backend.kind === 'blobs'
 }
 
 function filePath(dir: string, name: keyof Collections) {
@@ -168,6 +226,20 @@ async function readRaw<K extends keyof Collections>(name: K): Promise<Collection
     return memory.get(name) as Collections[K]
   }
 
+  if (be.kind === 'blobs') {
+    try {
+      const stored = (await be.store.get(await blobKey(name), { type: 'json' })) as Collections[K] | null
+      if (stored !== null && stored !== undefined) return stored
+    } catch (e) {
+      // 읽기 오류일 때 시드를 덮어쓰면 쌓인 자료가 지워진다. 덮어쓰지 않고 시드만 보여 준다.
+      console.error(`[hampyung-ax] '${name}' 읽기 실패(Blobs) — 이번 요청만 시드로 대체합니다.`, e)
+      return SEEDS[name]() as Collections[K]
+    }
+    const seeded = SEEDS[name]() as Collections[K]
+    await writeRaw(name, seeded)
+    return seeded
+  }
+
   try {
     const raw = await fs.readFile(filePath(be.dir, name), 'utf-8')
     return JSON.parse(raw) as Collections[K]
@@ -192,6 +264,15 @@ async function writeRaw<K extends keyof Collections>(name: K, value: Collections
 
   if (be.kind === 'memory') {
     memory.set(name, value)
+    return
+  }
+
+  if (be.kind === 'blobs') {
+    try {
+      await be.store.setJSON(await blobKey(name), value)
+    } catch (e) {
+      console.error(`[hampyung-ax] '${name}' 저장 실패(Blobs).`, e)
+    }
     return
   }
 
