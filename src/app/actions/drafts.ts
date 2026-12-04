@@ -279,8 +279,14 @@ export async function recordManualTime(form: FormData): Promise<void> {
 
 export async function deleteDraft(form: FormData): Promise<void> {
   const id = String(form.get('draftId') ?? '')
+  const [drafts, settings] = await Promise.all([read('drafts'), read('settings')])
+  const target = drafts.find((d) => d.id === id)
   await update('drafts', (list) => list.filter((d) => d.id !== id))
   await update('reviews', (list) => list.filter((r) => r.draftId !== id))
+  if (target) {
+    await logAudit({ actor: settings.currentUser, action: '초안 삭제', target: target.title, detail: '초안과 검토 기록 삭제' })
+  }
+  revalidatePath('/')
   revalidatePath('/drafts')
   redirect('/drafts')
 }

@@ -2,6 +2,8 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ExportPanel } from './ExportPanel'
 import { SectionPanel } from './SectionPanel'
+import { deleteDraft } from '@/app/actions/drafts'
+import { DeleteButton } from '@/components/DeleteButton'
 import { Badge, Card, LinkButton, Notice, PageHeader, Progress } from '@/components/ui'
 import { countUncitedInDraft, findUncitedSentences } from '@/lib/citations'
 import { read } from '@/lib/db'
@@ -35,7 +37,14 @@ export default async function DraftDetail({ params }: { params: Promise<{ id: st
           </>
         }
         action={
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            <DeleteButton
+              action={deleteDraft}
+              name="draftId"
+              value={draft.id}
+              label="초안 삭제"
+              confirmText="이 초안과 검토 기록을 삭제합니다. 되돌릴 수 없습니다. 계속할까요?"
+            />
             {draft.announcementId && (
               <LinkButton href={`/announcements/${draft.announcementId}`} variant="ghost">
                 공고 분석 보기
