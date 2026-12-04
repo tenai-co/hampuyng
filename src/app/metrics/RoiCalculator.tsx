@@ -28,7 +28,7 @@ const FIELDS: {
     status: '가정치 — 최근 3년 발주 실적으로 확정 필요',
     step: 1000000,
   },
-  { key: 'projectCost', label: '1단계 사업비', unit: '원', status: '제안서 확정값', step: 1000000 },
+  { key: 'projectCost', label: '도입 사업비', unit: '원', status: '예시값 — 범위·견적 확정 후 수정', step: 1000000 },
 ]
 
 export function RoiCalculator({ assumptions }: { assumptions: RoiAssumptions }) {
@@ -40,8 +40,8 @@ export function RoiCalculator({ assumptions }: { assumptions: RoiAssumptions }) 
 
   return (
     <Card
-      title="투자 회수 계산 (제안서 7-1 · 7-2)"
-      desc="모든 전제값은 확정 시점이 명시된 미확정값입니다. 값을 바꾸면 세 시나리오가 즉시 재계산됩니다."
+      title="투자 회수 계산 (예시)"
+      desc="계산 방식을 보여 주는 예시입니다. 모든 전제값은 아직 확정되지 않았으며, 실측과 견적 뒤에 정합니다. 값을 바꾸면 세 시나리오가 즉시 재계산됩니다."
       action={
         <form action={saveRoiAssumptions}>
           {FIELDS.map((f) => (
@@ -136,9 +136,8 @@ export function RoiCalculator({ assumptions }: { assumptions: RoiAssumptions }) 
           </div>
 
           <Notice tone="warn">
-            외주 1건 평균 금액은 제안서가 <strong>&ldquo;가정&rdquo;</strong>이라고 명시한 값입니다. 함평군 최근 3년
-            제안서 외주 발주 실적으로 확정해야 이 표의 &lsquo;중간&rsquo;·&lsquo;적극&rsquo; 시나리오가 근거를 갖습니다
-            (제안서 8-2 협의사항 4번).
+            외주 1건 평균 금액은 <strong>가정치</strong>입니다. 함평군 최근 3년 제안서 외주 발주 실적으로 확정해야 이
+            표의 &lsquo;중간&rsquo;·&lsquo;적극&rsquo; 시나리오가 근거를 갖습니다.
           </Notice>
         </div>
       </div>

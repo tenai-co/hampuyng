@@ -33,7 +33,7 @@ export function AnnouncementForm() {
     if (/\.(pdf|hwp|hwpx|docx?)$/i.test(file.name)) {
       setFileNote(
         `${file.name} — 이 형식은 직접 읽을 수 없습니다. 파일을 열어 본문을 복사한 뒤 아래에 붙여넣으십시오. ` +
-          `(PDF·HWP 자동 변환은 본 사업 과업 범위 밖입니다 — 제안서 4-5)`,
+          `(PDF·HWP 자동 변환은 본 사업 과업 범위 밖입니다 — 시범 모델 범위 밖)`,
       )
       return
     }

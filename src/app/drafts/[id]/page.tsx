@@ -150,7 +150,7 @@ export default async function DraftDetail({ params }: { params: Promise<{ id: st
           )}
         </Card>
 
-        <Card title="작업 이력" desc="생성·재생성·수정이 모두 기록됩니다 (제안서 5-2 ㉰).">
+        <Card title="작업 이력" desc="생성·재생성·수정이 모두 기록됩니다.">
           {draft.editLog.length === 0 ? (
             <p className="text-[12px] text-ink-400">아직 이력이 없습니다.</p>
           ) : (

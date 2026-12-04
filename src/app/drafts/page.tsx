@@ -26,7 +26,7 @@ export default async function DraftsPage() {
       <div className="mb-6">
         <Card
           title="공고 전 사전 기획서 작성"
-          desc="제안서 4-3 방식 ② — 2027년 국고 건의 신규 18건 중 1건을 골라 공고 전에 미리 만들어 둡니다. 공고가 뜨는 날 바로 꺼내 씁니다."
+          desc="공고가 뜨기 전에 준비하는 방식 — 2027년 국고 건의 신규 18건 중 1건을 골라 공고 전에 미리 만들어 둡니다. 공고가 뜨는 날 바로 꺼내 씁니다."
         >
           <form action={createBlankDraft} className="flex flex-wrap gap-2">
             <input

@@ -55,8 +55,7 @@ export default async function MetricsPage() {
         help="metrics"
         desc={
           <>
-            제안서 7-1은 정량 효과의 전제값을 모두 &ldquo;확정 시점&rdquo;과 함께 밝혔습니다. 이 화면도 같은 원칙을
-            따릅니다 — 실측되지 않은 값은 실측되지 않았다고 표시하고, 확정되지 않은 전제는 수정 가능한 입력값으로
+            효과는 재고 난 뒤에만 말합니다. 모든 전제값에 &ldquo;확정 시점&rdquo;을 함께 적고, 실측되지 않은 값은 실측되지 않았다고 표시하고, 확정되지 않은 전제는 수정 가능한 입력값으로
             노출합니다.
           </>
         }
@@ -148,14 +147,13 @@ export default async function MetricsPage() {
           )}
           <div className="mt-3">
             <Notice tone="warn">
-              AI 처리 시간이 짧다는 것과 담당자 업무가 줄었다는 것은 다른 이야기입니다. 제안서 2-2도 개선 후 담당자
-              실투입을 <strong>18시간</strong>으로 잡았습니다 — 작성 시간은 줄지만 검토·보완 시간은 오히려 늘기
-              때문입니다. 게이트①은 담당자 실투입 기준으로만 판정합니다.
+              AI 처리 시간이 짧다는 것과 담당자 업무가 줄었다는 것은 다른 이야기입니다. 작성 시간은 줄어도 검토·보완
+              시간은 오히려 늘 수 있기 때문입니다. 게이트①은 담당자 실투입 기준으로만 판정합니다.
             </Notice>
           </div>
         </Card>
 
-        <Card title="소요시간 직접 입력" desc="제안서 4-2 1단계 — 담당자 면담을 통한 소요시간 실측을 기록합니다.">
+        <Card title="소요시간 직접 입력" desc="도입 초기 현황 파악 — 담당자 면담으로 잰 소요시간을 기록합니다.">
           <form action={recordManualTime} className="space-y-2.5">
             <div>
               <label className="mb-1 block text-[11px] font-semibold text-ink-600">작업 유형</label>
@@ -217,8 +215,7 @@ export default async function MetricsPage() {
         <Card title="교육 이수 현황" desc="게이트① ㉰ — 기본·심화를 모두 이수하고 단독 수행이 가능한 인원만 집계합니다.">
           {training.length === 0 ? (
             <p className="text-[12px] text-ink-400">
-              아직 교육 이수 기록이 없습니다. 제안서 4-2 4단계(9~10주차)에서 기본 3시간·심화 3시간 교육 2회를
-              시행합니다.
+              아직 교육 이수 기록이 없습니다. 담당자 교육(예: 기본 3시간·심화 3시간)을 마치면 여기에 기록합니다.
             </p>
           ) : (
             <ul className="space-y-2">

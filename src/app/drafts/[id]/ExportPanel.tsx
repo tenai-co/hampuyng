@@ -78,7 +78,7 @@ export function ExportPanel({
   return (
     <Card
       title="초안 내보내기"
-      desc="출처 마커 [Dn]와 인용 근거 목록이 함께 포함됩니다. 한글 파일 직접 생성은 과업 범위 밖입니다(제안서 4-5)."
+      desc="출처 마커 [Dn]와 인용 근거 목록이 함께 포함됩니다. 한글 파일 직접 생성은 시범 모델 범위 밖입니다."
       action={
         <div className="flex items-center gap-1.5">
           <div className="flex rounded border border-ink-300">

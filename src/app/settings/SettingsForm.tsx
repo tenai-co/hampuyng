@@ -21,7 +21,7 @@ export function SettingsForm({ settings, hasKey }: { settings: Settings; hasKey:
 
   return (
     <form action={action}>
-      <Card title="AI 모드" desc="본 사업의 적용 AI는 보안 요건 확인 후 착수 시 확정됩니다 (제안서 4-4).">
+      <Card title="AI 모드" desc="적용 AI는 보안 요건을 확인한 뒤 확정합니다.">
         <div className="space-y-2">
           {(['demo', 'anthropic', 'local'] as const).map((m) => (
             <label
@@ -84,7 +84,7 @@ export function SettingsForm({ settings, hasKey }: { settings: Settings; hasKey:
               <label className={LABEL}>모델명</label>
               <input name="localModel" defaultValue={settings.localModel} className={INPUT} />
               <p className="mt-0.5 text-[10px] text-ink-400">
-                제안서 4-4의 젬마4를 내부 서버에 설치한 경우 해당 모델명을 입력하십시오.
+                젬마4 등 공개 모델을 내부 서버에 설치한 경우 해당 모델명을 입력하십시오.
               </p>
             </div>
           </div>

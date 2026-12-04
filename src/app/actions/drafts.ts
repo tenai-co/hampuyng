@@ -67,7 +67,7 @@ export async function createBlankDraft(form: FormData): Promise<void> {
     id: newId('DR'),
     title,
     announcementId: null,
-    announcementTitle: '공고 전 사전 기획서 (제안서 4-3 방식 ②)',
+    announcementTitle: '공고 전 사전 기획서',
     sections: emptySections(),
     editLog: [],
     reviewPassed: false,

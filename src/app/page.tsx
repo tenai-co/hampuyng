@@ -8,7 +8,7 @@ import { AI_MODE_LABELS } from '@/lib/types'
 
 export const dynamic = 'force-dynamic'
 
-/** 제안서 4-2 보고·검수 시점 */
+/** 도입 시 보고·검수 시점 예시 — 초기 사업제안서 4-2 기준. 실제 일정은 협의 후 확정한다. */
 const MILESTONES = [
   { when: '1주차', label: '착수', deliverable: '착수계·수행계획서', criteria: '—' },
   { when: '2주차 말', label: '1차 보고', deliverable: '현황 진단 보고서', criteria: '소요시간 실측치 포함' },
@@ -120,7 +120,7 @@ export default async function Dashboard() {
       <div className="mb-5 grid gap-4 lg:grid-cols-[1fr_1fr]">
         <Card
           title="검수 대상 결과물 5종"
-          desc="용역 완료 시 함평군에 남는 것 (제안서 4-1). 파일이 아니라 체계가 남습니다."
+          desc="도입을 마쳤을 때 함평군에 남는 것. 파일이 아니라 체계가 남습니다."
         >
           <ul className="space-y-2">
             {deliverables.map((d) => (
@@ -142,7 +142,7 @@ export default async function Dashboard() {
 
         <Card
           title="AX 준비 수준 5축 진단"
-          desc="제안서 3-1 — 기술을 살 의지는 있으나 안전하게 쓸 규칙과 자료가 아직 없는 상태입니다."
+          desc="공개 자료로 본 사전진단 — 기술을 살 의지는 있으나 안전하게 쓸 규칙과 자료가 아직 없는 상태입니다."
         >
           <RadarChart axes={diagnosis} />
         </Card>
@@ -164,12 +164,12 @@ export default async function Dashboard() {
                   <>
                     AI 처리 시간은 {time.aiSamples}회 자동 계측되었습니다(합계{' '}
                     {formatMinutes(time.aiMinutes)}). 그러나 여기에는 담당자의 검토·보완 시간이 빠져 있어 절감률의
-                    근거가 될 수 없습니다. 제안서 2-2도 개선 후 담당자 실투입을 18시간으로 잡았습니다.{' '}
+                    근거가 될 수 없습니다. 작성 시간이 줄어도 검토·보완 시간은 오히려 늘 수 있기 때문입니다.{' '}
                   </>
                 ) : (
                   <>
-                    제안서는 절감률 55%를 &ldquo;3단계 실증으로 검증한다&rdquo;고 밝혔습니다. 확인되지 않은 값을 여기에
-                    표시하지 않습니다.{' '}
+                    작성 시간이 얼마나 줄어드는지는 미리 정하지 않고, 담당자의 실제 투입 시간을 재어 확인합니다. 확인되지
+                    않은 값을 여기에 표시하지 않습니다.{' '}
                   </>
                 )}
                 <Link href="/metrics" className="underline">
@@ -203,7 +203,7 @@ export default async function Dashboard() {
               </div>
               <Progress value={(time.reductionRate ?? 0) / 100} tone={(time.reductionRate ?? 0) >= 50 ? 'ok' : 'warn'} />
               <p className="text-[11px] leading-relaxed text-ink-500">
-                현행 기준값은 제안서 2-2가 &ldquo;예시&rdquo;로 밝힌 값이며 1단계 현황 파악에서 실측 확정해야 합니다.
+                현행 기준값은 예시값이며, 도입 초기 현황 파악에서 담당자 면담으로 실측해 확정해야 합니다.
                 개선값만으로 절감률을 확정할 수 없습니다.
               </p>
             </div>
@@ -243,7 +243,7 @@ export default async function Dashboard() {
         </Card>
       </div>
 
-      <Card title="10주 수행 일정과 검수 시점" desc="제안서 4-2 — 보고·검수 시점">
+      <Card title="도입 시 수행 일정 (예시)" desc="보고·검수 시점의 예시입니다. 실제 일정과 범위는 군과 협의해 정합니다.">
         <div className="overflow-x-auto">
           <table className="w-full text-[12px]">
             <thead>
@@ -270,7 +270,7 @@ export default async function Dashboard() {
 
       <div className="mt-5">
         <Notice>
-          <strong>신뢰성·감사 대응 3중 장치가 이 시스템에 적용되어 있습니다 (제안서 5-2).</strong>
+          <strong>신뢰성·감사 대응 3중 장치가 이 시스템에 적용되어 있습니다.</strong>
           <br />㉮ AI는 자료 창고 안에서만 근거를 찾습니다 — 창고 밖 자료는 어떤 경로로도 전달되지 않습니다.
           <br />㉯ 생성된 문장마다 근거 문서가 [Dn] 마커로 표기됩니다 — 클릭하면 원문을 확인할 수 있습니다.
           <br />㉰ 검토 확인목록을 통과하지 않으면 제출 확정 버튼이 잠깁니다 — 검토 이력은 자동 기록됩니다.
