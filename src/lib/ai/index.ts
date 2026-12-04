@@ -70,7 +70,7 @@ ${rawText.slice(0, 40000)}
 - 설명 없이 JSON 배열만 출력하라.`
 
   try {
-    const res = await provider.generate({ system: GUARDRAIL, prompt, maxTokens: 4096 })
+    const res = await provider.generate({ system: GUARDRAIL, prompt })
     const parsed = parseLooseJson<RawEvalItem[]>(res.text)
     if (!parsed || !Array.isArray(parsed) || parsed.length === 0) {
       const fallback = mockExtractEvaluationItems(rawText)
@@ -87,8 +87,8 @@ ${rawText.slice(0, 40000)}
     const total = items.reduce((s, x) => s + (x.points ?? 0), 0)
     const note =
       total === 100
-        ? `${provider.model}로 평가항목 ${items.length}개를 추출했습니다. 배점 합계 100점으로 일치합니다.`
-        : `${provider.model}로 평가항목 ${items.length}개를 추출했습니다. 배점 합계는 ${total}점입니다. 원문 배점표와 대조하십시오.`
+        ? `${res.model}로 평가항목 ${items.length}개를 추출했습니다. 배점 합계 100점으로 일치합니다.`
+        : `${res.model}로 평가항목 ${items.length}개를 추출했습니다. 배점 합계는 ${total}점입니다. 원문 배점표와 대조하십시오.`
     return { items, note }
   } catch (e) {
     const fallback = mockExtractEvaluationItems(rawText)
@@ -155,7 +155,7 @@ ${buildEvidencePrompt(ctx.block)}
 - 표가 필요한 항목은 마크다운 표로 작성하라.`
 
     try {
-      const res = await provider.generate({ system: GUARDRAIL, prompt, maxTokens: 4096 })
+      const res = await provider.generate({ system: GUARDRAIL, prompt })
       text = res.text
       note = `${res.model}로 생성했습니다. 자료 창고 문서 ${hits.length}건만 근거로 사용했습니다.`
     } catch (e) {
@@ -205,7 +205,7 @@ export async function runPrompt(params: {
 ${resolvedPrompt}`
 
   try {
-    const res = await provider.generate({ system: GUARDRAIL, prompt, maxTokens: 4096 })
+    const res = await provider.generate({ system: GUARDRAIL, prompt })
     return {
       text: res.text,
       usedDocs,
